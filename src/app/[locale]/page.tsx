@@ -548,7 +548,7 @@ export default async function Page({ params: { locale } }: LandingPageProps) {
         </section>
 
         {/* CTA Section */}
-        <section className="cta-section">
+        <section id="contact" className="cta-section">
           <Container>
             <div className="cta-card">
               <h2 className="cta-title">Let&apos;s talk and see how we can help.</h2>
