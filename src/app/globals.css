@@ -1163,6 +1163,56 @@
     text-decoration: underline;
   }
 
+  .footer-bir {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: 2.5rem 0;
+    margin-bottom: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .footer-bir-text {
+    max-width: 36rem;
+  }
+
+  .footer-bir-heading {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: white;
+  }
+
+  .footer-bir-description {
+    color: white;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    opacity: 0.95;
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-bir-rsn {
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .footer-bir-certificate {
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.75rem 1rem;
+    background: white;
+    border-radius: 0.75rem;
+  }
+
+  .footer-bir-certificate img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
   .footer-copyright {
     padding-top: 2rem;
     border-top: 1px solid rgba(255, 255, 255, 0.2);
@@ -1179,6 +1229,12 @@
     .footer-content {
       grid-template-columns: 1fr 1fr;
       gap: 2.5rem;
+    }
+
+    .footer-bir {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.5rem;
     }
   }
 

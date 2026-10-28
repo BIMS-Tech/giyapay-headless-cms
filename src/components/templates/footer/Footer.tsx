@@ -92,6 +92,26 @@ export const Footer = () => {
           </div>
         </div>
 
+        {/* BIR Registration */}
+        <div className="footer-bir">
+          <div className="footer-bir-text">
+            <h4 className="footer-bir-heading">BIR Registered Business</h4>
+            <p className="footer-bir-description">
+              BIMS Technologies, Inc. is registered with the Bureau of Internal Revenue of the
+              Philippines. Scan the QR code to verify our registration.
+            </p>
+            <p className="footer-bir-rsn">RSN 081RC20230000006303</p>
+          </div>
+          <div className="footer-bir-certificate">
+            <Image
+              src="/certificates/bir-registration-seal.png"
+              alt="BIR Registered 2020 - Bureau of Internal Revenue certificate with verification QR code, RSN 081RC20230000006303"
+              width={1540}
+              height={480}
+            />
+          </div>
+        </div>
+
         {/* Copyright */}
         <div className="footer-copyright">
           <p>Copyright © 2021 GiyaPay is a product of BIMS Technologies, Inc.</p>
