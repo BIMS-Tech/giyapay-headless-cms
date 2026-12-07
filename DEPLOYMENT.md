@@ -1,82 +1,60 @@
 # Deployment Guide - GiyaPay Headless CMS
 
-This project automatically deploys to Google Cloud Run via GitHub Actions.
+The site is hosted on **Netlify** (free plan). Every push to `main` deploys to production, and every pull request gets its own preview URL.
 
-## Prerequisites
+Netlify detects Next.js and runs it with its Next.js runtime, so SSR, ISR (`revalidate = 30`), draft mode, middleware, the API routes and `next/image` all work without extra setup. Build settings live in [`netlify.toml`](./netlify.toml).
 
-1. Google Cloud Project: `giyapay-qr-test`
-2. Service Account with Cloud Run permissions
-3. GitHub repository with secrets configured
+## One-time setup
 
-## GitHub Secrets Setup
+1. Sign in at <https://app.netlify.com> with GitHub.
+2. **Add new site → Import an existing project → GitHub →** `BIMS-Tech/giyapay-headless-cms`.
+   - Netlify needs access to the `BIMS-Tech` organization. An org owner may need to approve the Netlify GitHub app.
+   - Leave the build settings as detected. `netlify.toml` sets the build command, publish directory and Node version.
+3. Before the first deploy, add the environment variables below under **Site configuration → Environment variables**. You can also fill in and run [`netlify-env-setup.sh`](./netlify-env-setup.sh).
+4. Deploy. The site is served at `https://<site-name>.netlify.app`.
 
-You need to add these secrets to your GitHub repository:
+## Environment variables
 
-### Go to: `Settings` → `Secrets and variables` → `Actions` → `New repository secret`
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `CONTENTFUL_SPACE_ID` | Yes | Contentful → Settings → General settings |
+| `CONTENTFUL_ACCESS_TOKEN` | Yes | Content Delivery API token |
+| `CONTENTFUL_PREVIEW_ACCESS_TOKEN` | Yes | Content Preview API token |
+| `CONTENTFUL_PREVIEW_SECRET` | For preview | Must match `x-contentful-preview-secret` in Contentful's preview URLs |
+| `CONTENTFUL_REVALIDATE_SECRET` | For webhook | Must match the `secret` query parameter on the Contentful webhook |
+| `NEXT_PUBLIC_BASE_URL` | No | Public URL for SEO metadata and the sitemap. Defaults to the Netlify site URL. Set it to the custom domain once that is live. |
 
-### Required Secrets:
+## Custom domain
 
-1. **`GCP_SA_KEY`** - Google Cloud Service Account JSON key
-   - Create a service account in Google Cloud Console
-   - Grant it these roles:
-     - Cloud Run Admin
-     - Storage Admin
-     - Service Account User
-   - Create a JSON key and paste the entire contents
+1. **Domain management → Add a domain** and enter the domain.
+2. At the DNS provider, point the domain at Netlify using the records Netlify shows (a `CNAME` to `<site-name>.netlify.app` for `www`, and Netlify's load balancer `A` record or an `ALIAS` for the apex).
+3. Netlify issues a free Let's Encrypt certificate once DNS resolves.
+4. Set `NEXT_PUBLIC_BASE_URL` to the domain and redeploy.
 
-2. **`CONTENTFUL_SPACE_ID`** - Your Contentful Space ID
-   - Get from: Contentful → Settings → General settings
+## Update Contentful after moving hosts
 
-3. **`CONTENTFUL_ACCESS_TOKEN`** - Contentful Delivery API Token
-   - Get from: Contentful → Settings → API keys → Content Delivery API
+Anything in Contentful that still points at the old Vercel URL has to change to the new domain:
 
-4. **`CONTENTFUL_PREVIEW_ACCESS_TOKEN`** - Contentful Preview API Token
-   - Get from: Contentful → Settings → API keys → Content Preview API
+- **Content preview URLs** (Settings → Content preview), in this format:
+  `https://<your-site>/api/enable-draft?path=%2F{locale}%2F{entry.fields.slug}&x-contentful-preview-secret=<CONTENTFUL_PREVIEW_SECRET>`
+  Remove any `x-vercel-protection-bypass` parameter.
+- **Webhook** for on-demand revalidation (Settings → Webhooks):
+  `POST https://<your-site>/api/revalidate?secret=<CONTENTFUL_REVALIDATE_SECRET>`
 
-5. **`CONTENTFUL_SPACE_ENVIRONMENT`** - Contentful Environment (usually `master`)
+## Free plan limits
 
-6. **`NEXT_PUBLIC_BASE_URL`** - Your Cloud Run URL
-   - Example: `https://giyapay-headless-cms-xxxxx-ew.a.run.app`
-   - You can update this after first deployment
+The free plan gets 300 credits a month. Production deploys, bandwidth, requests and serverless compute all draw from it, and Deploy Previews do not. If the credits run out, Netlify pauses the site until the next month, because the free plan cannot buy extra credits. Check usage under **Team settings → Billing → Usage**. If traffic grows past the free allowance, move to the Pro plan.
 
-## How It Works
+## Local build
 
-1. **Push to main branch** → Triggers deployment
-2. **GitHub Actions** builds Docker image
-3. **Pushes** to Google Container Registry
-4. **Deploys** to Cloud Run with environment variables
-
-## Manual Deployment
-
-If you need to deploy manually:
+Yarn 3.2.1 is committed in `.yarn/releases` and selected through `yarnPath` in `.yarnrc.yml`, so any installed Yarn version (including Yarn 1) runs the right one.
 
 ```bash
-./deploy-cloud-run.sh
+yarn install
+yarn build
+yarn start
 ```
 
-## View Deployment Status
+## Google Cloud Run (manual only)
 
-- GitHub Actions: https://github.com/BIMS-Tech/giyapay-headless-cms/actions
-- Cloud Run: https://console.cloud.google.com/run?project=giyapay-qr-test
-
-## Troubleshooting
-
-### Build fails with cache errors
-✅ Fixed - Now uses Dockerfile instead of buildpacks
-
-### Missing environment variables
-- Check GitHub Secrets are set correctly
-- Verify service account has proper permissions
-
-### Deployment successful but 404 errors
-- Ensure `NEXT_PUBLIC_BASE_URL` is set to your Cloud Run URL
-- Check Contentful credentials are valid
-
-## Architecture
-
-- **Framework**: Next.js 14 (App Router)
-- **CMS**: Contentful
-- **Hosting**: Google Cloud Run
-- **CI/CD**: GitHub Actions
-- **Container**: Docker (Node 18 Alpine)
-
+The older Cloud Run setup (`Dockerfile`, `deploy-cloud-run.sh`, `.github/workflows/deploy-cloud-run.yml`) is kept as a fallback. Its workflow no longer runs on push. To use it, run it from **GitHub → Actions → Deploy to Cloud Run → Run workflow**. It deploys to the `giyapay-qr-test` project and needs the `GCP_SA_KEY` and Contentful secrets set in GitHub.
